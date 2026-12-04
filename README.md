@@ -67,3 +67,6 @@ Kommer i M6.
 
 mäting före: 51
 mätning efter: 2
+när loader bortkopplad igen
+mätning: 51
+fel som uppstår i testet: `AssertionError: expected 51 to be less than or equal to 2`
