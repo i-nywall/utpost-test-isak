@@ -48,6 +48,13 @@ describe('GraphQL-API:et mot riktig databas', () => {
       }
     `);
     expect(errors).toBeUndefined();
-    expect(data.guide).toBeNull
+    expect(data.guide).toBeNull()
+  })
+
+  it('ett fält som inte finns ska ge errors men ändå statuskod 200', async () => {
+    const { status, data, errors } = await graphql('{ guides { titel } }');
+      expect(status).toBe(200);
+      expect(data).toBeUndefined();
+      expect(errors[0].message).toContain('Cannot query field "titel"');
   })
 });
