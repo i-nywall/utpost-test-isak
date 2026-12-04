@@ -57,4 +57,20 @@ describe('GraphQL-API:et mot riktig databas', () => {
       expect(data).toBeUndefined();
       expect(errors[0].message).toContain('Cannot query field "titel"');
   })
+
+  it('createtour utan token nekas', async () => {
+    const { data, errors } = await graphql(/* GraphQL */ `
+        mutation Tour {
+         createTour(input:  {
+            title: "a"
+            startedAt: "b"
+            distanceM: 1
+         }) {
+           id
+         }
+        }
+    `);
+    expect(errors[0].extensions.code).toContain("UNAUTHENTICATED")
+    expect(data).toBeNull()
+  })
 });
