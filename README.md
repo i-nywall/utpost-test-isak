@@ -61,3 +61,9 @@ Pipelinen (jobbet *Image* i `.github/workflows/ci.yml`) bygger `api` och `client
 ## Deploy
 
 Kommer i M6.
+
+
+## mätning
+
+mäting före: 51
+mätning efter: 2
