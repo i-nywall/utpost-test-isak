@@ -39,4 +39,15 @@ describe('GraphQL-API:et mot riktig databas', () => {
     expect(data.tours).toHaveLength(50);
     for (const tour of data.tours) expect(tour.user.displayName).toEqual(expect.any(String));
   });
+  it('guide som inte finns ger null', async () => {
+    const { data, errors } = await graphql(/* GraphQL */ `
+      query Guides {
+        guide(slug: "should-not-exist") {
+          title
+        }
+      }
+    `);
+    expect(errors).toBeUndefined();
+    expect(data.guide).toBeNull
+  })
 });
