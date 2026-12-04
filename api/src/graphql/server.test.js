@@ -98,5 +98,22 @@ describe('GraphQL-API:et mot riktig databas', () => {
       expect(data.createTour.user.displayName).toBe(user.display_name);
       // Städa: testet lämnar inget efter sig i databasen.
       await pool.query('delete from tours where id = $1', [data.createTour.id]);
-    });
+  });
+
+  it('mätpunkter från mongodb och lika många som i postgres', async () => {
+    const { rows } = await pool.query('select count(*)::int as n from tour_logs where tour_id = 1')
+    const { data, errors, extensions } = await graphql(/* GraphQL */ `
+      query Tur {
+          tour(id: 1) {
+              logs {
+                recordedAt
+                lat
+              }
+          }
+      }
+    `);
+    expect(errors).toBeUndefined();
+    expect(data.tour.logs).toHaveLength(rows[0].n);
+    expect(extensions.databasfragor).toBe(2);
+  });
 });
