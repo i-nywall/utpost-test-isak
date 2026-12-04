@@ -149,3 +149,4 @@ jobs:
       - run: npm ci
       - run: npm run seed          # tom databas → testdata, exakt som lokalt
       - run: npm run migrate:logs  # mätpunkterna till Mongo – testet för Tour.logs kräver det
+      - run: npm run test:api
