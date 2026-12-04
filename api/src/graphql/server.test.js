@@ -4,6 +4,7 @@ import { pool } from "../db/client.js";
 import { yoga } from "./server.js"
 import { query } from "express";
 import { mongo } from '../db/mongo.js';
+import { sign } from '../lib/auth.js';
 
 const graphql = async (query, { variables, token } = {}) => {
   const res = await yoga.fetch('http://utpost/graphql', {
@@ -73,4 +74,29 @@ describe('GraphQL-API:et mot riktig databas', () => {
     expect(errors[0].extensions.code).toContain("UNAUTHENTICATED")
     expect(data).toBeNull()
   })
+
+  it('createTour med token skapar turen i den inloggades namn', async () => {
+      // Samma JWT som REST-inloggningen ger. Användare 1 finns alltid efter npm run seed.
+      const user = (await pool.query('select id, email, role, display_name from users where id = 1')).rows[0];
+      const token = sign(user);
+      const { data, errors } = await graphql(
+        /* GraphQL */ `
+          mutation NyTur($input: CreateTourInput!) {
+            createTour(input: $input) {
+              id
+              title
+              user {
+                displayName
+              }
+            }
+          }
+        `,
+        { variables: { input: { title: 'Testtur', startedAt: '2026-10-23T09:00:00Z', distanceM: 1000 } }, token },
+      );
+      expect(errors).toBeUndefined();
+      expect(data.createTour.title).toBe('Testtur');
+      expect(data.createTour.user.displayName).toBe(user.display_name);
+      // Städa: testet lämnar inget efter sig i databasen.
+      await pool.query('delete from tours where id = $1', [data.createTour.id]);
+    });
 });
